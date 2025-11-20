@@ -42,8 +42,10 @@ fvm flutter test
 
 The mock services support special usernames to simulate different error states:
 
-- **`error`** (any password): Simulates login failure with "Invalid credentials" error
-- **`posterror`** (any password): Login succeeds but blog posts fail to load with error message
+- **`error`** (any password): Simulates login failure with "Invalid credentials"
+  error
+- **`posterror`** (any password): Login succeeds but blog posts fail to load
+  with error message
 - Any other username: Normal successful flow
 
 ## Switching between mock and real services
