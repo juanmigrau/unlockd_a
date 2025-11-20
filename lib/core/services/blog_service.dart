@@ -17,6 +17,13 @@ class MockBlogService implements BlogService {
   Future<List<BlogPost>> fetchPosts({required String token}) async {
     await Future<void>.delayed(const Duration(milliseconds: 300));
 
+    // Simulate error when using error token
+    if (token == 'error-token') {
+      throw BlogServiceException(
+        'Unable to load posts. Please try again later.',
+      );
+    }
+
     if (token != _validToken) {
       throw BlogServiceException('Unauthorized');
     }
@@ -50,12 +57,12 @@ class RemoteBlogService implements BlogService {
 
   @override
   Future<List<BlogPost>> fetchPosts({required String token}) async {
-    final response = await _client.get(
-      _endpoint('/blog/posts'),
-      headers: {
-        'Authorization': 'Bearer $token',
-      },
-    ).timeout(timeout);
+    final response = await _client
+        .get(
+          _endpoint('/blog/posts'),
+          headers: {'Authorization': 'Bearer $token'},
+        )
+        .timeout(timeout);
 
     if (response.statusCode == 200) {
       final payload = jsonDecode(response.body) as List<dynamic>;

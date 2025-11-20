@@ -12,16 +12,31 @@ abstract class AuthService {
 }
 
 /// Simple mock that mimics latency and returns a fake JWT token.
+/// Use username 'error' to simulate login failure.
+/// Use username 'posterror' to simulate blog posts loading error.
 class MockAuthService implements AuthService {
   static const _mockToken = 'mocked-jwt-token';
+  static const _errorToken = 'error-token';
 
   @override
-  Future<String> login(
-      {required String username, required String password}) async {
+  Future<String> login({
+    required String username,
+    required String password,
+  }) async {
     await Future<void>.delayed(const Duration(milliseconds: 400));
 
     if (username.isEmpty || password.isEmpty) {
       throw AuthException('Username and password are required');
+    }
+
+    // Simulate login error when username is 'error'
+    if (username.toLowerCase() == 'error') {
+      throw AuthException('Invalid credentials. Please try again.');
+    }
+
+    // Return error token to trigger blog error
+    if (username.toLowerCase() == 'posterror') {
+      return _errorToken;
     }
 
     return _mockToken;
@@ -58,16 +73,15 @@ class RemoteAuthService implements AuthService {
   Uri _endpoint(String path) => Uri.parse('$baseUrl$path');
 
   @override
-  Future<String> login(
-      {required String username, required String password}) async {
+  Future<String> login({
+    required String username,
+    required String password,
+  }) async {
     final response = await _client
         .post(
           _endpoint('/login'),
           headers: const {'Content-Type': 'application/json'},
-          body: jsonEncode({
-            'username': username,
-            'password': password,
-          }),
+          body: jsonEncode({'username': username, 'password': password}),
         )
         .timeout(timeout);
 
@@ -89,12 +103,9 @@ class RemoteAuthService implements AuthService {
 
   @override
   Future<void> logout({required String token}) async {
-    final response = await _client.post(
-      _endpoint('/logout'),
-      headers: {
-        'Authorization': 'Bearer $token',
-      },
-    ).timeout(timeout);
+    final response = await _client
+        .post(_endpoint('/logout'), headers: {'Authorization': 'Bearer $token'})
+        .timeout(timeout);
 
     if (response.statusCode == 200) {
       return;

@@ -25,9 +25,9 @@ class _BlogListScreenState extends State<BlogListScreen> {
     final token = auth.token;
     if (token == null) return;
     await context.read<BlogNotifier>().loadPosts(
-          token: token,
-          forceRefresh: forceRefresh,
-        );
+      token: token,
+      forceRefresh: forceRefresh,
+    );
   }
 
   @override
@@ -79,8 +79,11 @@ class _BlogListScreenState extends State<BlogListScreen> {
   }
 
   Future<void> _handleLogout(BuildContext context) async {
-    await context.read<AuthNotifier>().logout();
-    context.read<BlogNotifier>().clear();
+    final authNotifier = context.read<AuthNotifier>();
+    final blogNotifier = context.read<BlogNotifier>();
+
+    await authNotifier.logout();
+    blogNotifier.clear();
   }
 }
 
@@ -98,10 +101,7 @@ class _BlogCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              post.title,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+            Text(post.title, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
             Text(post.description),
             const SizedBox(height: 12),

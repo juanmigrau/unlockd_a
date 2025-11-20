@@ -100,9 +100,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         label: const Text('Sign in'),
                       ),
                       const SizedBox(height: 12),
-                      const Text(
-                        'Credentials are mocked; feel free to edit the fields.',
+                      Text(
+                        'Credentials are mocked; feel free to edit the fields.\n\nTest users:\n• "error" → login error\n• "posterror" → posts error',
                         textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
                   );

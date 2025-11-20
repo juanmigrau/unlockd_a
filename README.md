@@ -38,6 +38,14 @@ fvm flutter test
 - **Token**: `mocked-jwt-token` in `MockAuthService`.
 - **Blog posts**: see `BlogPostSamples` in `lib/core/models/blog_post.dart`.
 
+### Testing error scenarios
+
+The mock services support special usernames to simulate different error states:
+
+- **`error`** (any password): Simulates login failure with "Invalid credentials" error
+- **`posterror`** (any password): Login succeeds but blog posts fail to load with error message
+- Any other username: Normal successful flow
+
 ## Switching between mock and real services
 
 Both implementations live in `lib/core/services` and are wired via dependency
